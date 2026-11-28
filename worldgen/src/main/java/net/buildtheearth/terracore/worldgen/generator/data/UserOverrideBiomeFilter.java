@@ -32,6 +32,7 @@ import net.buildtheearth.terracore.http.Disk;
 import net.buildtheearth.terracore.minecraft.Biome;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
+import net.buildtheearth.terracore.worldgen.generator.EarthGenerationPipelineStep;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 import net.buildtheearth.terracore.worldgen.util.BiomeDeserializeMixin;
 import net.daporkchop.lib.common.function.io.IOFunction;
@@ -39,7 +40,7 @@ import net.daporkchop.lib.common.function.throwing.EFunction;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * An implementation of {@link IEarthDataBaker} that lets end users force specific biomes within specific areas.
+ * An implementation of {@link EarthGenerationPipelineStep} that lets end users force specific biomes within specific areas.
  * <br>
  * It reads configuration files:
  * <ul>
@@ -101,7 +102,7 @@ import org.jetbrains.annotations.Nullable;
  * @see Disk#setConfigRoot(File)
  * @author DaPorkchop_, DavixDevelop, Smyler
  */
-public class UserOverrideBiomeFilter implements IEarthDataBaker<UserOverrideBiomeFilter.BiomeBoundingBox> {
+public class UserOverrideBiomeFilter implements EarthGenerationPipelineStep<UserOverrideBiomeFilter.BiomeBoundingBox> {
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder()
             .configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true)
@@ -140,7 +141,7 @@ public class UserOverrideBiomeFilter implements IEarthDataBaker<UserOverrideBiom
     }
 
     @Override
-    public CompletableFuture<BiomeBoundingBox> requestData(
+    public CompletableFuture<BiomeBoundingBox> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo) {
         return CompletableFuture.supplyAsync(() -> this.bvh.getAllIntersecting(boundsGeo).stream()
                 .max(Comparator.naturalOrder())

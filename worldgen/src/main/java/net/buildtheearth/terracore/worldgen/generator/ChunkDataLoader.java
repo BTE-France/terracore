@@ -4,7 +4,6 @@ import com.google.common.cache.CacheLoader;
 import java.util.concurrent.CompletableFuture;
 import lombok.NonNull;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
-import net.buildtheearth.terracore.worldgen.generator.data.IEarthDataBaker;
 
 /**
  * {@link CacheLoader} implementation for earth generators, which asynchronously aggregates information from multiple datasets and stores it
@@ -14,11 +13,11 @@ import net.buildtheearth.terracore.worldgen.generator.data.IEarthDataBaker;
  */
 public class ChunkDataLoader extends CacheLoader<ChunkPos, CompletableFuture<CachedChunkData>> {
     protected final GeneratorDatasets datasets;
-    protected final IEarthDataBaker<?>[] bakers;
+    protected final EarthGenerationPipelineStep<?>[] bakers;
 
     public ChunkDataLoader(@NonNull EarthGeneratorSettings settings) {
         this.datasets = settings.datasets();
-        this.bakers = EarthGeneratorPipelines.dataBakers(settings);
+        this.bakers = EarthGeneratorPipelines.steps(settings);
     }
 
     /**
@@ -26,13 +25,13 @@ public class ChunkDataLoader extends CacheLoader<ChunkPos, CompletableFuture<Cac
      * @param datasets Datasets that the ChunkDataLoader should use to retreat data
      * @param bakers Data bakers which get executed for each chunk
      */
-    public ChunkDataLoader(@NonNull GeneratorDatasets datasets, @NonNull IEarthDataBaker<?>[] bakers) {
+    public ChunkDataLoader(@NonNull GeneratorDatasets datasets, @NonNull EarthGenerationPipelineStep<?>[] bakers) {
         this.datasets = datasets;
         this.bakers = bakers;
     }
 
     @Override
     public CompletableFuture<CachedChunkData> load(@NonNull ChunkPos pos) {
-        return IEarthAsyncPipelineStep.getFuture(pos, this.datasets, this.bakers, CachedChunkData::builder);
+        return EarthGenerationPipelineStep.getFuture(pos, this.datasets, this.bakers);
     }
 }

@@ -12,15 +12,16 @@ import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.dataset.IElementDataset;
 import net.buildtheearth.terracore.worldgen.dataset.vector.geometry.VectorGeometry;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
+import net.buildtheearth.terracore.worldgen.generator.EarthGenerationPipelineStep;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 
 /**
  * @author DaPorkchop_
  */
-public class OSMBaker implements IEarthDataBaker<BVH<VectorGeometry>[]> {
+public class OSMBaker implements EarthGenerationPipelineStep<BVH<VectorGeometry>[]> {
     @Override
-    public CompletableFuture<BVH<VectorGeometry>[]> requestData(
+    public CompletableFuture<BVH<VectorGeometry>[]> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
         return datasets.<IElementDataset<BVH<VectorGeometry>>>getCustom(EarthGeneratorPipelines.KEY_DATASET_OSM_PARSED)

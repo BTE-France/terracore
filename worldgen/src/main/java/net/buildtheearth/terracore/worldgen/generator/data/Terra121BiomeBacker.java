@@ -12,12 +12,12 @@ import net.buildtheearth.terracore.worldgen.dataset.IScalarDataset;
 import net.buildtheearth.terracore.worldgen.generator.*;
 
 /**
- * Implementation of {@link IEarthDataBaker} that generates the same Biomes as legacy terra121,
+ * Implementation of {@link EarthGenerationPipelineStep} that generates the same Biomes as legacy terra121,
  * adapted for modern Minecraft versions.
  *
  * @author DaPorkchop_
  */
-public class Terra121BiomeBacker implements IEarthDataBaker<Terra121BiomeBacker.Data> {
+public class Terra121BiomeBacker implements EarthGenerationPipelineStep<Terra121BiomeBacker.Data> {
 
     // Biomes used by this filter
     private static final Biome OCEAN = Biome.parse("ocean"),
@@ -34,7 +34,7 @@ public class Terra121BiomeBacker implements IEarthDataBaker<Terra121BiomeBacker.
             BADLANDS = Biome.parse("badlands");
 
     @Override
-    public CompletableFuture<Terra121BiomeBacker.Data> requestData(
+    public CompletableFuture<Terra121BiomeBacker.Data> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
         CompletableFuture<double[]> precipitationFuture = datasets.<IScalarDataset>getCustom(

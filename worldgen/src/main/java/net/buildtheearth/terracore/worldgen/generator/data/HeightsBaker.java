@@ -10,15 +10,16 @@ import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.dataset.IScalarDataset;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
+import net.buildtheearth.terracore.worldgen.generator.EarthGenerationPipelineStep;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 
 /**
  * @author DaPorkchop_
  */
-public class HeightsBaker implements IEarthDataBaker<double[]> {
+public class HeightsBaker implements EarthGenerationPipelineStep<double[]> {
     @Override
-    public CompletableFuture<double[]> requestData(
+    public CompletableFuture<double[]> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
         return datasets.<IScalarDataset>getCustom(EarthGeneratorPipelines.KEY_DATASET_HEIGHTS)
