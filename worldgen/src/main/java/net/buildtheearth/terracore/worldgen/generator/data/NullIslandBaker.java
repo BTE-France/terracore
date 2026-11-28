@@ -9,6 +9,7 @@ import net.buildtheearth.terracore.geo.bvh.Bounds2d;
 import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
+import net.buildtheearth.terracore.worldgen.generator.EarthGenerationPipelineStep;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 
@@ -17,9 +18,9 @@ import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
  *
  * @author DaPorkchop_
  */
-public class NullIslandBaker implements IEarthDataBaker<Void> {
+public class NullIslandBaker implements EarthGenerationPipelineStep<Void> {
     @Override
-    public CompletableFuture<Void> requestData(
+    public CompletableFuture<Void> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
         return null;

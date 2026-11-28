@@ -57,8 +57,8 @@ public class EarthGeneratorPipelines {
         return m;
     }
 
-    public IEarthDataBaker<?>[] dataBakers(@NonNull EarthGeneratorSettings settings) {
-        return new IEarthDataBaker<?>[] {
+    public EarthGenerationPipelineStep<?>[] steps(@NonNull EarthGeneratorSettings settings) {
+        return new EarthGenerationPipelineStep<?>[] {
             new Terra121BiomeBacker(), new TreeCoverBaker(), new HeightsBaker(), new OSMBaker(), new NullIslandBaker()
         };
     }
