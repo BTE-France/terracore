@@ -14,14 +14,8 @@ import net.buildtheearth.terracore.worldgen.dataset.osm.OSMConfig;
 import net.buildtheearth.terracore.worldgen.dataset.scalar.MultiScalarDataset;
 import net.buildtheearth.terracore.worldgen.dataset.vector.GeoJsonToVectorDataset;
 import net.buildtheearth.terracore.worldgen.dataset.vector.VectorTiledDataset;
-import net.buildtheearth.terracore.worldgen.generator.biome.IEarthBiomeFilter;
-import net.buildtheearth.terracore.worldgen.generator.biome.Terra121BiomeFilter;
-import net.buildtheearth.terracore.worldgen.generator.data.HeightsBaker;
-import net.buildtheearth.terracore.worldgen.generator.data.IEarthDataBaker;
-import net.buildtheearth.terracore.worldgen.generator.data.InitialBiomesBaker;
-import net.buildtheearth.terracore.worldgen.generator.data.NullIslandBaker;
-import net.buildtheearth.terracore.worldgen.generator.data.OSMBaker;
-import net.buildtheearth.terracore.worldgen.generator.data.TreeCoverBaker;
+import net.buildtheearth.terracore.worldgen.generator.data.*;
+import net.buildtheearth.terracore.worldgen.generator.data.Terra121BiomeBacker;
 
 /**
  * Default processing pipelines for various earth generator processing steps.
@@ -63,17 +57,9 @@ public class EarthGeneratorPipelines {
         return m;
     }
 
-    public IEarthBiomeFilter<?>[] biomeFilters(@NonNull EarthGeneratorSettings settings) {
-        return new IEarthBiomeFilter<?>[] {new Terra121BiomeFilter()};
-    }
-
     public IEarthDataBaker<?>[] dataBakers(@NonNull EarthGeneratorSettings settings) {
         return new IEarthDataBaker<?>[] {
-            new InitialBiomesBaker(settings.biomeProvider()),
-            new TreeCoverBaker(),
-            new HeightsBaker(),
-            new OSMBaker(),
-            new NullIslandBaker()
+            new Terra121BiomeBacker(), new TreeCoverBaker(), new HeightsBaker(), new OSMBaker(), new NullIslandBaker()
         };
     }
 
