@@ -246,14 +246,14 @@ public class TerrainPreview extends CacheLoader<TileLocation, CompletableFuture<
     }
 
     protected final LoadingCache<TileLocation, CompletableFuture<BufferedImage>> cache;
-    protected final ChunkDataLoader loader;
+    protected final EarthGenerationPipeline loader;
 
     public TerrainPreview(@NonNull EarthGeneratorSettings settings) {
         this(settings, "softValues");
     }
 
     public TerrainPreview(@NonNull EarthGeneratorSettings settings, @NonNull String cacheSpec) {
-        this.loader = new ChunkDataLoader(settings);
+        this.loader = new EarthGenerationPipeline(settings);
         this.cache = CacheBuilder.from(cacheSpec).build(this);
     }
 
@@ -285,7 +285,7 @@ public class TerrainPreview extends CacheLoader<TileLocation, CompletableFuture<
                 uncheckedCast(new CompletableFuture[CHUNKS_PER_TILE * CHUNKS_PER_TILE]);
         for (int i = 0, dx = 0; dx < CHUNKS_PER_TILE; dx++) {
             for (int dz = 0; dz < CHUNKS_PER_TILE; dz++) {
-                dataFutures[i++] = this.loader.load(
+                dataFutures[i++] = this.loader.generate(
                         new ChunkPos((x << CHUNKS_PER_TILE_SHIFT) + dx, (z << CHUNKS_PER_TILE_SHIFT) + dz));
             }
         }
