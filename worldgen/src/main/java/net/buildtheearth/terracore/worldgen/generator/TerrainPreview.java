@@ -28,7 +28,7 @@ import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException
 import net.buildtheearth.terracore.http.Http;
 import net.buildtheearth.terracore.minecraft.BlockState;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
-import net.buildtheearth.terracore.worldgen.generator.data.TreeCoverBaker;
+import net.buildtheearth.terracore.worldgen.generator.step.TreeCoverStep;
 
 /**
  * @author DaPorkchop_
@@ -298,7 +298,7 @@ public class TerrainPreview extends CacheLoader<TileLocation, CompletableFuture<
                     CachedChunkData data = dataFutures[ti++].join();
 
                     byte[] treeCoverArr = data.getCustom(
-                            EarthGeneratorPipelines.KEY_DATA_TREE_COVER, TreeCoverBaker.FALLBACK_TREE_DENSITY);
+                            EarthGeneratorPipelines.KEY_DATA_TREE_COVER, TreeCoverStep.FALLBACK_TREE_DENSITY);
 
                     int baseX = tx << 4;
                     int baseZ = tz << 4;
@@ -343,7 +343,7 @@ public class TerrainPreview extends CacheLoader<TileLocation, CompletableFuture<
 
                                 var treeDensity = treeCoverArr[cx * 16 + cz] & 0xFF;
                                 var treeColorIntensity =
-                                        lerpI(0, 80, treeDensity * TreeCoverBaker.TREE_AREA * (1.0d / 255.0d));
+                                        lerpI(0, 80, treeDensity * TreeCoverStep.TREE_AREA * (1.0d / 255.0d));
                                 g = max(g, treeColorIntensity);
 
                                 c = r << 16 | g << 8 | b;
