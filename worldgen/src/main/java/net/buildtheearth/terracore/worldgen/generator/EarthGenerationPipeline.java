@@ -11,6 +11,7 @@ import net.buildtheearth.terracore.geo.CornerBoundingBox2d;
 import net.buildtheearth.terracore.geo.bvh.Bounds2d;
 import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
+import net.buildtheearth.terracore.worldgen.generator.step.EarthGenerationPipelineStep;
 
 /**
  * A world generation pipeline that orchestrates {@link EarthGenerationPipelineStep pipeline steps}

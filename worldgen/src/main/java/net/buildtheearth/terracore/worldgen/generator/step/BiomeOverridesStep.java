@@ -1,4 +1,4 @@
-package net.buildtheearth.terracore.worldgen.generator.data;
+package net.buildtheearth.terracore.worldgen.generator.step;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonGetter;
@@ -32,7 +32,6 @@ import net.buildtheearth.terracore.http.Disk;
 import net.buildtheearth.terracore.minecraft.Biome;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
-import net.buildtheearth.terracore.worldgen.generator.EarthGenerationPipelineStep;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 import net.buildtheearth.terracore.worldgen.util.BiomeDeserializeMixin;
 import net.daporkchop.lib.common.function.io.IOFunction;
@@ -102,7 +101,7 @@ import org.jetbrains.annotations.Nullable;
  * @see Disk#setConfigRoot(File)
  * @author DaPorkchop_, DavixDevelop, Smyler
  */
-public class UserOverrideBiomeFilter implements EarthGenerationPipelineStep<UserOverrideBiomeFilter.BiomeBoundingBox> {
+public class BiomeOverridesStep implements EarthGenerationPipelineStep<BiomeOverridesStep.BiomeBoundingBox> {
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder()
             .configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true)
@@ -117,14 +116,14 @@ public class UserOverrideBiomeFilter implements EarthGenerationPipelineStep<User
     protected final BVH<BiomeBoundingBox> bvh;
 
     /**
-     * Constructs a new {@link UserOverrideBiomeFilter}, configured from the configuration files in the config directory.
+     * Constructs a new {@link BiomeOverridesStep}, configured from the configuration files in the config directory.
      *
      * @see Disk#setConfigRoot(File)
      */
     @SneakyThrows(IOException.class)
-    public UserOverrideBiomeFilter() {
+    public BiomeOverridesStep() {
         List<URL> configSources = new ArrayList<>();
-        configSources.add(UserOverrideBiomeFilter.class.getResource("biome_overrides.json5"));
+        configSources.add(BiomeOverridesStep.class.getResource("biome_overrides.json5"));
 
         try (Stream<Path> stream = Files.list(Files.createDirectories(Disk.configFile("biome_overrides")))) {
             stream.filter(Files::isRegularFile)

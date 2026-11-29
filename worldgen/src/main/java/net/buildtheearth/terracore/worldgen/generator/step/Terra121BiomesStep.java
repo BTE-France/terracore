@@ -1,4 +1,4 @@
-package net.buildtheearth.terracore.worldgen.generator.data;
+package net.buildtheearth.terracore.worldgen.generator.step;
 
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
@@ -15,9 +15,9 @@ import net.buildtheearth.terracore.worldgen.generator.*;
  * Implementation of {@link EarthGenerationPipelineStep} that generates the same Biomes as legacy terra121,
  * adapted for modern Minecraft versions.
  *
- * @author DaPorkchop_
+ * @author DaPorkchop_, Smyler
  */
-public class Terra121BiomeBacker implements EarthGenerationPipelineStep<Terra121BiomeBacker.Data> {
+public class Terra121BiomesStep implements EarthGenerationPipelineStep<Terra121BiomesStep.Data> {
 
     // Biomes used by this filter
     private static final Biome OCEAN = Biome.parse("ocean"),
@@ -34,7 +34,7 @@ public class Terra121BiomeBacker implements EarthGenerationPipelineStep<Terra121
             BADLANDS = Biome.parse("badlands");
 
     @Override
-    public CompletableFuture<Terra121BiomeBacker.Data> load(
+    public CompletableFuture<Terra121BiomesStep.Data> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
         CompletableFuture<double[]> precipitationFuture = datasets.<IScalarDataset>getCustom(
@@ -53,7 +53,7 @@ public class Terra121BiomeBacker implements EarthGenerationPipelineStep<Terra121
     }
 
     @Override
-    public void bake(ChunkPos pos, CachedChunkData.Builder builder, Terra121BiomeBacker.Data data) {
+    public void bake(ChunkPos pos, CachedChunkData.Builder builder, Terra121BiomesStep.Data data) {
         Biome[] biomes = builder.biomes();
         switch (data) {
             case null -> Arrays.fill(biomes, EarthGeneratorPipelines.BIOME_OPTIONS.defaultBiome);
@@ -189,7 +189,7 @@ public class Terra121BiomeBacker implements EarthGenerationPipelineStep<Terra121
     }
 
     /**
-     * An opaque datatype that holds the data loaded {@link Terra121BiomeBacker}.
+     * An opaque datatype that holds the data loaded {@link Terra121BiomesStep}.
      *
      * @author Smyler
      */

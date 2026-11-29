@@ -14,8 +14,8 @@ import net.buildtheearth.terracore.worldgen.dataset.osm.OSMConfig;
 import net.buildtheearth.terracore.worldgen.dataset.scalar.MultiScalarDataset;
 import net.buildtheearth.terracore.worldgen.dataset.vector.GeoJsonToVectorDataset;
 import net.buildtheearth.terracore.worldgen.dataset.vector.VectorTiledDataset;
-import net.buildtheearth.terracore.worldgen.generator.data.*;
-import net.buildtheearth.terracore.worldgen.generator.data.Terra121BiomeBacker;
+import net.buildtheearth.terracore.worldgen.generator.step.*;
+import net.buildtheearth.terracore.worldgen.generator.step.Terra121BiomesStep;
 
 /**
  * Default processing pipelines for various earth generator processing steps.
@@ -59,7 +59,11 @@ public class EarthGeneratorPipelines {
 
     public EarthGenerationPipelineStep<?>[] steps(@NonNull EarthGeneratorSettings settings) {
         return new EarthGenerationPipelineStep<?>[] {
-            new Terra121BiomeBacker(), new TreeCoverBaker(), new HeightsBaker(), new OSMBaker(), new NullIslandBaker()
+            new Terra121BiomesStep(),
+            new TreeCoverStep(),
+            new TerrainElevationStep(),
+            new VectorGeometriesStep(),
+            new NullIslandStep()
         };
     }
 

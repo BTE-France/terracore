@@ -1,4 +1,4 @@
-package net.buildtheearth.terracore.worldgen.generator.data;
+package net.buildtheearth.terracore.worldgen.generator.step;
 
 import static net.daporkchop.lib.common.math.PMath.floorI;
 
@@ -10,14 +10,16 @@ import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.dataset.IScalarDataset;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
-import net.buildtheearth.terracore.worldgen.generator.EarthGenerationPipelineStep;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 
 /**
+ * This is one of the most important {@link EarthGenerationPipelineStep steps} in a full world generation pipeline:
+ * it aggregates terrain elevation information from a {@link IScalarDataset scalar dataset} and applies it to the world.
+ *
  * @author DaPorkchop_
  */
-public class HeightsBaker implements EarthGenerationPipelineStep<double[]> {
+public class TerrainElevationStep implements EarthGenerationPipelineStep<double[]> {
     @Override
     public CompletableFuture<double[]> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
