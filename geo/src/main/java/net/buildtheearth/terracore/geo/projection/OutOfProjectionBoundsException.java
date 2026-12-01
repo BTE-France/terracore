@@ -3,7 +3,7 @@ package net.buildtheearth.terracore.geo.projection;
 public final class OutOfProjectionBoundsException extends Exception {
     private static final OutOfProjectionBoundsException INSTANCE = new OutOfProjectionBoundsException(false);
 
-    private static final boolean FAST = Boolean.parseBoolean(System.getProperty("terraminusminus.fastExcept", "true"));
+    private static final boolean FAST = Boolean.parseBoolean(System.getProperty("terracore.fastExcept", "true"));
 
     public static OutOfProjectionBoundsException get() {
         if (FAST) {
