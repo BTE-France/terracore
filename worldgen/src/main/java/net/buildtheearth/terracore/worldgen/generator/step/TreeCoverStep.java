@@ -1,4 +1,4 @@
-package net.buildtheearth.terracore.worldgen.generator.data;
+package net.buildtheearth.terracore.worldgen.generator.step;
 
 import static net.daporkchop.lib.common.math.PMath.ceilI;
 import static net.daporkchop.lib.common.math.PMath.clamp;
@@ -15,9 +15,12 @@ import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 
 /**
+ * This {@link EarthGenerationPipelineStep generation step} writes tree coverage information to the chunk data
+ * as a custom attribute (a 16*16 double array), under the {@link EarthGeneratorPipelines#KEY_DATA_TREE_COVER} key.
+ *
  * @author DaPorkchop_
  */
-public class TreeCoverBaker implements IEarthDataBaker<double[]> {
+public class TreeCoverStep implements EarthGenerationPipelineStep<double[]> {
     /**
      * The surface area covered by an average tree, in meters squared.
      */
@@ -47,11 +50,11 @@ public class TreeCoverBaker implements IEarthDataBaker<double[]> {
     }
 
     @Override
-    public CompletableFuture<double[]> requestData(
+    public CompletableFuture<double[]> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
-        return datasets.<IScalarDataset>getCustom(EarthGeneratorPipelines.KEY_DATASET_TREE_COVER)
-                .getAsync(boundsGeo, 16, 16);
+        var dataset = datasets.<IScalarDataset>getCustom(EarthGeneratorPipelines.KEY_DATASET_TREE_COVER);
+        return dataset.getAsync(boundsGeo, 16, 16);
     }
 
     @Override

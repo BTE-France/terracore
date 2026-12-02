@@ -104,8 +104,6 @@ public class EarthGeneratorSettings {
     @Getter(onMethod_ = {@JsonGetter})
     protected final boolean useDefaultTreeCover;
 
-    protected final transient Cached<EarthBiomeProvider> biomeProvider =
-            Cached.global(() -> new EarthBiomeProvider(this), ReferenceStrength.SOFT);
     protected final transient Cached<GeneratorDatasets> datasets =
             Cached.global(() -> new GeneratorDatasets(this), ReferenceStrength.SOFT);
 
@@ -135,10 +133,6 @@ public class EarthGeneratorSettings {
     @JsonGetter("version")
     private int version() {
         return CONFIG_VERSION;
-    }
-
-    public EarthBiomeProvider biomeProvider() {
-        return this.biomeProvider.get();
     }
 
     public GeneratorDatasets datasets() {

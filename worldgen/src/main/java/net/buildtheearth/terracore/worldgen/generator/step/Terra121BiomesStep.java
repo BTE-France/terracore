@@ -1,26 +1,23 @@
-package net.buildtheearth.terracore.worldgen.generator.biome;
+package net.buildtheearth.terracore.worldgen.generator.step;
 
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import net.buildtheearth.terracore.geo.CornerBoundingBox2d;
 import net.buildtheearth.terracore.geo.bvh.Bounds2d;
 import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException;
 import net.buildtheearth.terracore.minecraft.Biome;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.dataset.IScalarDataset;
-import net.buildtheearth.terracore.worldgen.generator.ChunkBiomesBuilder;
-import net.buildtheearth.terracore.worldgen.generator.EarthBiomeProvider;
-import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
-import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
+import net.buildtheearth.terracore.worldgen.generator.*;
 
 /**
- * Implementation of {@link IEarthBiomeFilter} that emits the same Biome as legacy terra121.
+ * Implementation of {@link EarthGenerationPipelineStep} that generates the same Biomes as legacy terra121,
+ * adapted for modern Minecraft versions.
  *
- * @author DaPorkchop_
+ * @author DaPorkchop_, Smyler
  */
-public class Terra121BiomeFilter implements IEarthBiomeFilter<Terra121BiomeFilter.Data> {
+public class Terra121BiomesStep implements EarthGenerationPipelineStep<Terra121BiomesStep.Data> {
 
     // Biomes used by this filter
     private static final Biome OCEAN = Biome.parse("ocean"),
@@ -37,7 +34,7 @@ public class Terra121BiomeFilter implements IEarthBiomeFilter<Terra121BiomeFilte
             BADLANDS = Biome.parse("badlands");
 
     @Override
-    public CompletableFuture<Terra121BiomeFilter.Data> requestData(
+    public CompletableFuture<Terra121BiomesStep.Data> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
         CompletableFuture<double[]> precipitationFuture = datasets.<IScalarDataset>getCustom(
@@ -51,29 +48,25 @@ public class Terra121BiomeFilter implements IEarthBiomeFilter<Terra121BiomeFilte
                 .getAsync(boundsGeo, 16, 16);
 
         return CompletableFuture.allOf(precipitationFuture, soilFuture, temperatureFuture)
-                .thenApply(unused -> new Data(precipitationFuture.join(), soilFuture.join(), temperatureFuture.join()));
+                .thenApply(unused -> new DataImplementation(
+                        precipitationFuture.join(), soilFuture.join(), temperatureFuture.join()));
     }
 
     @Override
-    public void bake(ChunkPos pos, ChunkBiomesBuilder builder, Terra121BiomeFilter.Data data) {
-        Biome[] biome = builder.state();
-
-        if (data == null) {
-            Arrays.fill(biome, EarthGeneratorPipelines.BIOME_OPTIONS.defaultBiome);
-            return;
-        }
-
-        double[] precipitation = data.precipitation;
-        double[] soil = data.soil;
-        double[] temperature = data.temperature;
-
-        for (int i = 0; i < 16 * 16; i++) {
-            biome[i] = this.classify(precipitation[i], soil[i], temperature[i]);
+    public void bake(ChunkPos pos, CachedChunkData.Builder builder, Terra121BiomesStep.Data data) {
+        Biome[] biomes = builder.biomes();
+        switch (data) {
+            case null -> Arrays.fill(biomes, EarthGeneratorPipelines.BIOME_OPTIONS.defaultBiome);
+            case DataImplementation(double[] precipitation, double[] soil, double[] temperature) -> {
+                for (int i = 0; i < 16 * 16; i++) {
+                    biomes[i] = this.classify(precipitation[i], soil[i], temperature[i]);
+                }
+            }
         }
     }
 
     /**
-     * This monstrosity of a piece of garbage is copied directly from the original terra121 implementation of {@link EarthBiomeProvider}.
+     * This monstrosity of a piece of garbage is copied directly from the original Terra121 biome provider.
      */
     protected Biome classify(double precipitation, double soil, double temperature) {
         switch ((int) soil) {
@@ -82,7 +75,7 @@ public class Terra121BiomeFilter implements IEarthBiomeFilter<Terra121BiomeFilte
             case 1: // Shifting Sand
                 return DESERT;
             case 2: // Rock
-                return DESERT; // cant find it (rock mountians)
+                return DESERT; // cant find it (rock mountains)
             case 3: // Ice
                 return FROZEN_PEAKS;
             case 5:
@@ -144,7 +137,7 @@ public class Terra121BiomeFilter implements IEarthBiomeFilter<Terra121BiomeFilte
                 } else if (precipitation < 5) {
                     return DESERT;
                 }
-                return BADLANDS; // TODO: this soil can also be desert i.e. saudi Arabia (base on percip?)
+                return BADLANDS; // TODO: this soil can also be desert i.e. Saudi Arabia (base on percip?)
             case 54:
             case 56:
                 return SAVANNA;
@@ -195,15 +188,17 @@ public class Terra121BiomeFilter implements IEarthBiomeFilter<Terra121BiomeFilte
         return PLAINS;
     }
 
-    @RequiredArgsConstructor
-    protected static class Data {
-        @NonNull
-        protected final double[] precipitation;
+    /**
+     * An opaque datatype that holds the data loaded {@link Terra121BiomesStep}.
+     *
+     * @author Smyler
+     */
+    public sealed interface Data permits DataImplementation {}
 
-        @NonNull
-        protected final double[] soil;
-
-        @NonNull
-        protected final double[] temperature;
-    }
+    // The interface is public, its implementation private.
+    // This keeps the public API clean as it avoids exposing private types in generic parameters.
+    // The interface is sealed, so it is also safe, we remain in control of the implementation.
+    private record DataImplementation(
+            double @NonNull [] precipitation, double @NonNull [] soil, double @NonNull [] temperature)
+            implements Data {}
 }

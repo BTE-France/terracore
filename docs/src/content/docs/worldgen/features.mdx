@@ -7,7 +7,7 @@ sidebar:
 
 The world generation module provides the world generation pipeline.
 
-The pipeline is composed of `IEarthDataBacker` implementations that can fetch data from datasets,
+The pipeline is composed of `EarthGeneratorPipelineStep` implementations that can fetch data from datasets,
 project it into the world's coordinate system, and write processed data onto `CachedChunkData` instances.
 
 The datasets can be embedded into the JARs if small enough, but are mostly fetched in small pieces (tiles)
@@ -27,7 +27,7 @@ flowchart LR
     climateGz[(climate.gz)]
     soilGz[(soil.gz)]
 
-    subgraph HeightsBacker
+    subgraph EarthElevationStep
         direction TB
         heightsJson["heights.json"]@{shape: card}
         hcdtc1[[ConfigurableDoubleTiledDataset]]
@@ -43,7 +43,7 @@ flowchart LR
     hdb2 --> hcdtc2
     hdb3 --> hcdtc3
 
-    subgraph TreeCoverBacker
+    subgraph TreeCoverStep
         direction TB
         treesJson["tree_cover.json"]@{shape: card}
         tcdtc1[[ConfigurableDoubleTiledDataset]]
@@ -53,7 +53,7 @@ flowchart LR
     end
     tdb1 --> tcdtc1
 
-    subgraph OSMBacker
+    subgraph VectorGeometriesStep
         direction TB
         osmJson["osm.json5"]@{shape: card}
         pgjd[[ParsingGeoJsonDataset]]
@@ -64,7 +64,7 @@ flowchart LR
     end
     osmdb --> pgjd
 
-    subgraph InitialBiomesBacker
+    subgraph Terra121BiomesStep
         direction TB
         bp[[EarthBiomeProvider]]
         bf[[Terra121BiomeFilter]]
@@ -89,9 +89,9 @@ flowchart LR
     end
 
 
-    HeightsBacker --> CachedChunkData
-    TreeCoverBacker --> CachedChunkData
-    OSMBacker --> CachedChunkData
-    InitialBiomesBacker --> CachedChunkData
-    island[[NullIslandBacker]] --> CachedChunkData
+    EarthElevationStep --> CachedChunkData
+    TreeCoverStep --> CachedChunkData
+    VectorGeometriesStep --> CachedChunkData
+    Terra121BiomesStep --> CachedChunkData
+    island[[NullIslandStep]] --> CachedChunkData
 ```

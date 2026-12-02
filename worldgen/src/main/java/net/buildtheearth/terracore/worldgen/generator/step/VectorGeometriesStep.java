@@ -1,4 +1,4 @@
-package net.buildtheearth.terracore.worldgen.generator.data;
+package net.buildtheearth.terracore.worldgen.generator.step;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -16,11 +16,14 @@ import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
 import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 
 /**
+ * This {@link EarthGenerationPipelineStep step} draws vector geometries as surface blocks in the Minecraft world.
+ * It is typically used to generate roads, paths, building outlines or other features from OpenStreetMap data.
+ *
  * @author DaPorkchop_
  */
-public class OSMBaker implements IEarthDataBaker<BVH<VectorGeometry>[]> {
+public class VectorGeometriesStep implements EarthGenerationPipelineStep<BVH<VectorGeometry>[]> {
     @Override
-    public CompletableFuture<BVH<VectorGeometry>[]> requestData(
+    public CompletableFuture<BVH<VectorGeometry>[]> load(
             ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
         return datasets.<IElementDataset<BVH<VectorGeometry>>>getCustom(EarthGeneratorPipelines.KEY_DATASET_OSM_PARSED)
