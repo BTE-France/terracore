@@ -76,6 +76,20 @@ public final class Identifier implements Comparable<Identifier> {
         this.path = checkPathString(path);
     }
 
+    /**
+     * Parses an {@link Identifier} from its serialized text representation.
+     *
+     * <p>A value that contains a colon is interpreted as <code>namespace:path</code>. A value without a colon is
+     * interpreted as a path in the <code>minecraft</code> namespace. Each namespace character must match
+     * <code>[a-z0-9_.-]</code>, and each path character must match <code>[a-z0-9_./-]</code>.
+     *
+     * @param identifier the serialized identifier to parse
+     *
+     * @return the parsed {@link Identifier}
+     *
+     * @throws NullPointerException if the identifier is <code>null</code>
+     * @throws SubstituteParseException if the identifier is empty or contains an invalid namespace or path
+     */
     public static @NotNull Identifier parse(@NonNull String identifier) {
         if (identifier.isEmpty()) {
             throw new SubstituteParseException(identifier, Identifier.class, "identifier cannot be empty");

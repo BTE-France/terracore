@@ -13,6 +13,14 @@ import net.daporkchop.lib.common.reference.ReferenceStrength;
 import net.daporkchop.lib.common.reference.cache.Cached;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Builds {@link BlockState} instances from a base block identifier and a set of block properties.
+ *
+ * <p>A builder is reusable. {@link #build()} creates an immutable state and resets the builder so that it can be used
+ * for another state. Call {@link #reset()} explicitly before configuring an independent state when the builder has
+ * not been built. {@link #get()} returns a builder cached for the current thread, which may already contain values
+ * from earlier use.
+ */
 public final class BlockStateBuilder {
 
     private Identifier block;
@@ -23,15 +31,40 @@ public final class BlockStateBuilder {
             "^(?<identifier>[a-z0-9_.-]+(:?:[a-z0-9/_.-]+)?)" + "(?:\\[(?<properties>(?:[a-z0-9_]+=[a-z0-9_]+,?)*)])?$",
             Pattern.CASE_INSENSITIVE);
 
+    /**
+     * Returns the builder cached for the current thread.
+     *
+     * <p>The returned builder may contain values left over from earlier use. Call {@link #reset()} before configuring
+     * an independent block state.
+     *
+     * @return a reusable {@link BlockStateBuilder} associated with the current thread
+     */
     public static BlockStateBuilder get() {
         return instances.get();
     }
 
+    /**
+     * Sets the identifier of the base block for the state being built.
+     *
+     * @param name the identifier of the base block
+     *
+     * @return this {@link BlockStateBuilder builder}
+     */
     public BlockStateBuilder setBlock(Identifier name) {
         this.block = name;
         return this;
     }
 
+    /**
+     * Sets a property whose value is represented as a string.
+     *
+     * @param property the name of the property to set
+     * @param value    the string value of the property
+     *
+     * @return this {@link BlockStateBuilder builder}
+     *
+     * @throws IllegalArgumentException if the property name or value is <code>null</code> or empty
+     */
     public BlockStateBuilder setProperty(String property, String value) {
         if (property == null || property.isEmpty()) {
             throw new IllegalArgumentException("Property name cannot be null or empty.");
@@ -43,6 +76,16 @@ public final class BlockStateBuilder {
         return this;
     }
 
+    /**
+     * Sets a property whose value is represented as an integer.
+     *
+     * @param property the name of the property to set
+     * @param value    the integer value of the property
+     *
+     * @return this {@link BlockStateBuilder builder}
+     *
+     * @throws IllegalArgumentException if the property name is <code>null</code> or empty
+     */
     public BlockStateBuilder setProperty(String property, int value) {
         if (property == null || property.isEmpty()) {
             throw new IllegalArgumentException("Property name cannot be null or empty.");
@@ -51,6 +94,16 @@ public final class BlockStateBuilder {
         return this;
     }
 
+    /**
+     * Sets a property whose value is represented as a boolean.
+     *
+     * @param property the name of the property to set
+     * @param value    the boolean value of the property
+     *
+     * @return this {@link BlockStateBuilder builder}
+     *
+     * @throws IllegalArgumentException if the property name is <code>null</code> or empty
+     */
     public BlockStateBuilder setProperty(String property, boolean value) {
         if (property == null || property.isEmpty()) {
             throw new IllegalArgumentException("Property name cannot be null or empty.");
@@ -59,6 +112,15 @@ public final class BlockStateBuilder {
         return this;
     }
 
+    /**
+     * Copies the base block and all properties from an existing state into this builder.
+     *
+     * @param state the state to copy
+     *
+     * @return this {@link BlockStateBuilder builder}
+     *
+     * @throws NullPointerException if the state is <code>null</code>
+     */
     public BlockStateBuilder setFrom(BlockState state) {
         this.block = state.getBlock();
         this.properties = new HashMap<>(state.getProperties());
@@ -126,6 +188,13 @@ public final class BlockStateBuilder {
         return new StringPropertyValue(valueString);
     }
 
+    /**
+     * Creates an immutable {@link BlockState} from the current values and resets this builder.
+     *
+     * @return the {@link BlockState} created from the current values
+     *
+     * @throws IllegalStateException if no base block has been set
+     */
     public BlockState build() {
         if (this.block == null) {
             throw new IllegalStateException("Trying to build a block state, but no block is set!");
@@ -135,6 +204,11 @@ public final class BlockStateBuilder {
         return state;
     }
 
+    /**
+     * Clears the base block and all properties from this builder.
+     *
+     * @return this {@link BlockStateBuilder builder}
+     */
     public BlockStateBuilder reset() {
         this.block = null;
         this.properties = new HashMap<>();
