@@ -1,21 +1,279 @@
 ---
 title: Contributing code
 description: Help improve Terracore by contributing code
+sidebar:
+    order: 10
 ---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Conventions and code style
 
 ### Formatting
 
 A uniform code style is enforced through [Spotless](https://github.com/diffplug/spotless).
-The configured formatter is [Palentir Java Format](https://github.com/palantir/palantir-java-format).
+The configured formatter is [Palantir Java Format](https://github.com/palantir/palantir-java-format).
 
 You can format Terracore's code automatically:
-```shell
-./gradlew spotlessApply
-```
+
+<Tabs syncKey="os">
+    <TabItem label="Linux" icon="linux">
+            ```shell
+            ./gradlew spotlessApply
+            ```
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+            ```shell
+            ./gradlew.bat spotlessApply
+            ```
+    </TabItem>
+    <TabItem label="macOS" icon="apple">
+            ```shell
+            ./gradlew spotlessApply
+            ```
+    </TabItem>
+</Tabs>
 
 :::tip
 Consider configuring your IDE or [Git](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks)
 to automatically format the code before commiting.
 :::
+
+### Javadoc
+
+All new symbols are excepted to be documented with proper Javadoc,
+including `@param`, `@return` and `@throws` tags (and `@deprecated` when relevant).
+You can also add `@author` tags to new class, or add yourself to them if you perform significant changes on a class.
+New packages should also be created with a properly documented `package-info.java` file.
+
+
+<details>
+    <summary>Javadoc example</summary>
+    ```java
+    // MyClass.java
+    package net.buildtheearth.terracore.MyClass;
+
+    /**
+     * An example class with Javadoc.
+     *
+     * @param <T> an example generic type documentation
+     *
+     * @author John Doe
+     */
+    public class MyClass<T> {
+
+        /**
+         * An example method with Javadoc.
+         *
+         * @param myObject a non-null object to hashCode
+         * @return a hash of {@code myObject}
+         *
+         * @throws NullPointerException if {@code myObject} is null
+         */
+        public int exampleMethod(Object myObject) {
+            Objects.requireNonNull(myObject);
+            return myObject.hashCode();
+        }
+
+        /**
+         * An example deprecated method.
+         *
+         * @deprecated do not use this method, use X instead
+         */
+        @Deprecated
+        public void exampleDeprecatedMethod() {
+            return null;
+        }
+
+        private void examplePrivateMethod() {
+            // Non-public symbols don't necessarily need Javadoc
+        }
+
+    }
+    ```
+</details>
+
+### Documentation
+
+All contributions that include new features [should be documented](../docs).
+
+### Tests
+
+All substantial contributions are expected to provide unit tests where possible.
+Unit tests are written with [JUnit 5](https://docs.junit.org/5.10.5/user-guide/)
+and live in each subproject's `src/test/java/<package>` directory.
+
+<details>
+    <summary>Example test class</summary>
+    ```java
+    package net.buildtheearth.terracore.example;
+
+    import static org.junit.jupiter.api.Assertions.*;
+
+    import org.junit.jupiter.api.Test;
+
+    class MyTestClass {
+        @Test
+        void onePlusTwoIsThree() {
+            var one = 1;
+            var two = 2;
+            var result = one + two;
+            assertEquals(3, result);
+        }
+    }
+    ```
+</details>
+
+
+## Tooling
+
+Terracore uses Gradle.
+Here are some of the most useful Gradle commands to work with Terracore (to run from the root of the repository):
+
+:::tip
+The following command apply to all Gradle subprojects by default.
+To run them for only one subproject, prefix them with the name of the subproject and a colon
+(e.g. `./gradlew geo:build`).
+
+Most of what follows is just standard Gradle target commands.
+You can find out more [on Gradle's documentation](https://docs.gradle.org/current/userguide/userguide.html).
+:::
+
+
+### Running checks
+
+Checks include code formatting, compilation, unit tests, etc.
+
+<Tabs syncKey="os">
+    <TabItem label="Linux" icon="linux">
+            ```shell
+            ./gradlew check
+            ```
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+            ```shell
+            ./gradlew.bat check
+            ```
+    </TabItem>
+    <TabItem label="macOS" icon="apple">
+            ```shell
+            ./gradlew check
+            ```
+    </TabItem>
+</Tabs>
+
+
+### Running tests
+
+Only runs [JUnit](https://junit.org/) tests, faster than a full check.
+
+<Tabs syncKey="os">
+    <TabItem label="Linux" icon="linux">
+            ```shell
+            ./gradlew test
+            ```
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+            ```shell
+            ./gradlew.bat test
+            ```
+    </TabItem>
+    <TabItem label="macOS" icon="apple">
+            ```shell
+            ./gradlew test
+            ```
+    </TabItem>
+</Tabs>
+
+
+### Building
+
+This builds the JARs in the subprojects respective `build/libs` directories.
+
+<Tabs syncKey="os">
+    <TabItem label="Linux" icon="linux">
+            ```shell
+            ./gradlew build
+            ```
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+            ```shell
+            ./gradlew.bat build
+            ```
+    </TabItem>
+    <TabItem label="macOS" icon="apple">
+            ```shell
+            ./gradlew build
+            ```
+    </TabItem>
+</Tabs>
+
+
+### Building the Javadoc
+
+This builds the Javadoc of each subproject in their respective `build/docs/javadoc` directories.
+
+<Tabs syncKey="os">
+    <TabItem label="Linux" icon="linux">
+            ```shell
+            ./gradlew build
+            ```
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+            ```shell
+            ./gradlew.bat build
+            ```
+    </TabItem>
+    <TabItem label="macOS" icon="apple">
+            ```shell
+            ./gradlew build
+            ```
+    </TabItem>
+</Tabs>
+
+
+### Cleaning build artifacts
+
+This cleans up the working tree by removing all build artifacts.
+
+<Tabs syncKey="os">
+    <TabItem label="Linux" icon="linux">
+            ```shell
+            ./gradlew clean
+            ```
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+            ```shell
+            ./gradlew.bat clean
+            ```
+    </TabItem>
+    <TabItem label="macOS" icon="apple">
+            ```shell
+            ./gradlew clean
+            ```
+    </TabItem>
+</Tabs>
+
+
+### Upgrading the Gradle wrapper
+
+This updates the Gradle wrapper to a given Gradle version.
+
+<Tabs syncKey="os">
+    <TabItem label="Linux" icon="linux">
+            ```shell
+            ./gradlew wrapper --gradle-version=<new version>
+            ```
+    </TabItem>
+    <TabItem label="Windows" icon="seti:windows">
+            ```shell
+            ./gradlew.bat wrapper --gradle-version=<new version>
+            ```
+    </TabItem>
+    <TabItem label="macOS" icon="apple">
+                ```shell
+                ./gradlew wrapper --gradle-version=<new version>
+                ```
+    </TabItem>
+</Tabs>
+
