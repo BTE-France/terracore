@@ -35,15 +35,15 @@ public class Terra121BiomesStep implements EarthGenerationPipelineStep<Terra121B
 
     @Override
     public CompletableFuture<Terra121BiomesStep.Data> load(
-            ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
+            ChunkPos pos, GenerationContext context, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
-        CompletableFuture<double[]> precipitationFuture = datasets.<IScalarDataset>getCustom(
+        CompletableFuture<double[]> precipitationFuture = context.<IScalarDataset>getCustom(
                         EarthGeneratorPipelines.KEY_DATASET_TERRA121_PRECIPITATION)
                 .getAsync(boundsGeo, 16, 16);
-        CompletableFuture<double[]> soilFuture = datasets.<IScalarDataset>getCustom(
+        CompletableFuture<double[]> soilFuture = context.<IScalarDataset>getCustom(
                         EarthGeneratorPipelines.KEY_DATASET_TERRA121_SOIL)
                 .getAsync(boundsGeo, 16, 16);
-        CompletableFuture<double[]> temperatureFuture = datasets.<IScalarDataset>getCustom(
+        CompletableFuture<double[]> temperatureFuture = context.<IScalarDataset>getCustom(
                         EarthGeneratorPipelines.KEY_DATASET_TERRA121_TEMPERATURE)
                 .getAsync(boundsGeo, 16, 16);
 

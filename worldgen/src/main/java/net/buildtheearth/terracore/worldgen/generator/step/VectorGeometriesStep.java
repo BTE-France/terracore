@@ -13,7 +13,7 @@ import net.buildtheearth.terracore.worldgen.dataset.IElementDataset;
 import net.buildtheearth.terracore.worldgen.dataset.vector.geometry.VectorGeometry;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
-import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
+import net.buildtheearth.terracore.worldgen.generator.GenerationContext;
 
 /**
  * This {@link EarthGenerationPipelineStep step} draws vector geometries as surface blocks in the Minecraft world.
@@ -24,11 +24,11 @@ import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 public class VectorGeometriesStep implements EarthGenerationPipelineStep<BVH<VectorGeometry>[]> {
     @Override
     public CompletableFuture<BVH<VectorGeometry>[]> load(
-            ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
+            ChunkPos pos, GenerationContext context, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
-        return datasets.<IElementDataset<BVH<VectorGeometry>>>getCustom(EarthGeneratorPipelines.KEY_DATASET_OSM_PARSED)
+        return context.<IElementDataset<BVH<VectorGeometry>>>getCustom(EarthGeneratorPipelines.KEY_DATASET_OSM_PARSED)
                 .getAsync(bounds.expand(16.0d)
-                        .toCornerBB(datasets.projection(), false)
+                        .toCornerBB(context.projection(), false)
                         .toGeo());
     }
 

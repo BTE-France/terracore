@@ -12,7 +12,7 @@ import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.dataset.IScalarDataset;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
-import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
+import net.buildtheearth.terracore.worldgen.generator.GenerationContext;
 
 /**
  * This {@link EarthGenerationPipelineStep generation step} writes tree coverage information to the chunk data
@@ -51,9 +51,9 @@ public class TreeCoverStep implements EarthGenerationPipelineStep<double[]> {
 
     @Override
     public CompletableFuture<double[]> load(
-            ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
+            ChunkPos pos, GenerationContext context, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
-        var dataset = datasets.<IScalarDataset>getCustom(EarthGeneratorPipelines.KEY_DATASET_TREE_COVER);
+        var dataset = context.<IScalarDataset>getCustom(EarthGeneratorPipelines.KEY_DATASET_TREE_COVER);
         return dataset.getAsync(boundsGeo, 16, 16);
     }
 

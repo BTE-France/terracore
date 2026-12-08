@@ -9,7 +9,7 @@ import net.buildtheearth.terracore.geo.bvh.Bounds2d;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
-import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
+import net.buildtheearth.terracore.worldgen.generator.GenerationContext;
 
 /**
  * This {@link EarthGenerationPipelineStep} generates the "Null Island":
@@ -24,7 +24,7 @@ import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 public class NullIslandStep implements EarthGenerationPipelineStep<Void> {
     @Override
     public CompletableFuture<Void> load(
-            ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo) {
+            ChunkPos pos, GenerationContext context, Bounds2d bounds, CornerBoundingBox2d boundsGeo) {
         return null;
     }
 

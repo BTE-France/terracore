@@ -11,7 +11,7 @@ import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.dataset.IScalarDataset;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
-import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
+import net.buildtheearth.terracore.worldgen.generator.GenerationContext;
 
 /**
  * This is one of the most important {@link EarthGenerationPipelineStep steps} in a full world generation pipeline:
@@ -22,9 +22,9 @@ import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
 public class TerrainElevationStep implements EarthGenerationPipelineStep<double[]> {
     @Override
     public CompletableFuture<double[]> load(
-            ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
+            ChunkPos pos, GenerationContext context, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException {
-        return datasets.<IScalarDataset>getCustom(EarthGeneratorPipelines.KEY_DATASET_HEIGHTS)
+        return context.<IScalarDataset>getCustom(EarthGeneratorPipelines.KEY_DATASET_HEIGHTS)
                 .getAsync(boundsGeo, 16, 16);
     }
 

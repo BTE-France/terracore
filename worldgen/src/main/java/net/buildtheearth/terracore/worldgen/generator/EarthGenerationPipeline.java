@@ -20,7 +20,7 @@ import net.buildtheearth.terracore.worldgen.generator.step.EarthGenerationPipeli
  * @author DaPorkchop_
  */
 public class EarthGenerationPipeline {
-    private final GeneratorDatasets datasets;
+    private final GenerationContext datasets;
     private final EarthGenerationPipelineStep<?>[] steps;
 
     /**
@@ -30,19 +30,19 @@ public class EarthGenerationPipeline {
      * @param settings the settings to build the pipeline from
      */
     public EarthGenerationPipeline(@NonNull EarthGeneratorSettings settings) {
-        this.datasets = settings.datasets();
+        this.datasets = settings.context();
         this.steps = EarthGeneratorPipelines.steps(settings);
     }
 
     /**
-     * Construct a new ChunkDataLoader manually with custom datasets and steps.
+     * Construct a new ChunkDataLoader manually with custom context and steps.
      *
-     * @param datasets Datasets that the ChunkDataLoader should use to retreat data
+     * @param context Datasets that the ChunkDataLoader should use to retreat data
      * @param steps Data bakers which get executed for each chunk
      */
     public EarthGenerationPipeline(
-            @NonNull GeneratorDatasets datasets, @NonNull EarthGenerationPipelineStep<?>[] steps) {
-        this.datasets = datasets;
+            @NonNull GenerationContext context, @NonNull EarthGenerationPipelineStep<?>[] steps) {
+        this.datasets = context;
         this.steps = steps;
     }
 
@@ -57,7 +57,7 @@ public class EarthGenerationPipeline {
         return this.getFuture(pos, this.datasets);
     }
 
-    private CompletableFuture<CachedChunkData> getFuture(ChunkPos pos, GeneratorDatasets datasets) {
+    private CompletableFuture<CachedChunkData> getFuture(ChunkPos pos, GenerationContext context) {
         // i used the future to create the future
         return CompletableFuture.supplyAsync(() -> {
                     int baseX = ChunkPos.cubeToMinBlock(pos.x());
@@ -67,12 +67,12 @@ public class EarthGenerationPipeline {
                     try {
                         Bounds2d chunkBounds = Bounds2d.of(baseX, baseX + 16, baseZ, baseZ + 16);
                         CornerBoundingBox2d chunkBoundsGeo = chunkBounds
-                                .toCornerBB(datasets.projection(), false)
+                                .toCornerBB(context.projection(), false)
                                 .toGeo();
 
                         for (int i = 0; i < this.steps.length; i++) {
                             try {
-                                futures[i] = this.steps[i].load(pos, datasets, chunkBounds, chunkBoundsGeo);
+                                futures[i] = this.steps[i].load(pos, context, chunkBounds, chunkBoundsGeo);
                             } catch (OutOfProjectionBoundsException ignored) {
                             }
                         }

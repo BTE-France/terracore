@@ -6,13 +6,13 @@ import net.buildtheearth.terracore.geo.bvh.Bounds2d;
 import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
-import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
+import net.buildtheearth.terracore.worldgen.generator.GenerationContext;
 
 /**
  * A step in the Terracore generation pipeline.
  * The pipeline runs in two phases for each chunk:
  * <ol>
- *     <li>during the <i>{@link #load(ChunkPos, GeneratorDatasets, Bounds2d, CornerBoundingBox2d) data loading}</i> phase, each pipeline step can asynchronously load the data it needs concurrently;</li>
+ *     <li>during the <i>{@link #load(ChunkPos, GenerationContext, Bounds2d, CornerBoundingBox2d) data loading}</i> phase, each pipeline step can asynchronously load the data it needs concurrently;</li>
  *     <li>then, during the <i>{@link #bake(ChunkPos, CachedChunkData.Builder, Object) backing}</i> phase, the pipeline invokes each step sequentially, so they write their data to the chunk's {@link CachedChunkData.Builder}.</li>
  * </ol>
  *
@@ -28,7 +28,7 @@ public interface EarthGenerationPipelineStep<D> {
      * during the backing phase.
      *
      * @param pos       the position of the chunk
-     * @param datasets  the datasets to use
+     * @param context   the generation context, which provides access to things like the world projection
      * @param bounds    the bounding box of the chunk (in Minecraft coordinates)
      * @param boundsGeo the bounding box of the chunk (in geographic coordinates)
      *
@@ -37,7 +37,7 @@ public interface EarthGenerationPipelineStep<D> {
      * @throws OutOfProjectionBoundsException if it is not possible to load data for the given chunk because the required dataset do not cover its area;
      *                                        causes the pipeline to ignore that step entirely during the backing phase.
      */
-    CompletableFuture<D> load(ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
+    CompletableFuture<D> load(ChunkPos pos, GenerationContext context, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
             throws OutOfProjectionBoundsException;
 
     /**

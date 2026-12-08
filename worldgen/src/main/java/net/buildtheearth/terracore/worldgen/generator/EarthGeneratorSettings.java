@@ -104,8 +104,8 @@ public class EarthGeneratorSettings {
     @Getter(onMethod_ = {@JsonGetter})
     protected final boolean useDefaultTreeCover;
 
-    protected final transient Cached<GeneratorDatasets> datasets =
-            Cached.global(() -> new GeneratorDatasets(this), ReferenceStrength.SOFT);
+    protected final transient Cached<GenerationContext> datasets =
+            Cached.global(() -> new GenerationContext(this), ReferenceStrength.SOFT);
 
     @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
     public EarthGeneratorSettings(
@@ -135,7 +135,7 @@ public class EarthGeneratorSettings {
         return CONFIG_VERSION;
     }
 
-    public GeneratorDatasets datasets() {
+    public GenerationContext context() {
         return this.datasets.get();
     }
 }
