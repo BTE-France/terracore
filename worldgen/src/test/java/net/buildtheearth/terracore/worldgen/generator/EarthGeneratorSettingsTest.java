@@ -18,7 +18,6 @@ public class EarthGeneratorSettingsTest {
 
     private void testNonNullFields(EarthGeneratorSettings settings) {
         assertNotNull(settings.projection());
-        assertNotNull(settings.datasets());
-        assertNotNull(settings.biomeProvider());
+        assertNotNull(settings.context());
     }
 }

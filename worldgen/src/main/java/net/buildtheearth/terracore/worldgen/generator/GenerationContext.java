@@ -12,10 +12,10 @@ import net.buildtheearth.terracore.worldgen.util.CustomAttributeContainer;
  * @author DaPorkchop_
  */
 @Getter
-public class GeneratorDatasets extends CustomAttributeContainer {
+public class GenerationContext extends CustomAttributeContainer {
     protected final GeographicProjection projection;
 
-    public GeneratorDatasets(@NonNull EarthGeneratorSettings settings) {
+    public GenerationContext(@NonNull EarthGeneratorSettings settings) {
         super(EarthGeneratorPipelines.datasets(settings));
 
         this.projection = settings.projection();
@@ -26,7 +26,7 @@ public class GeneratorDatasets extends CustomAttributeContainer {
      * @param datasets The custom datasets that the GeneratorDatasets hold
      * @param projection The geographic projection that the GeneratorDatasets returns data in
      */
-    public GeneratorDatasets(@NonNull Map<String, Object> datasets, @NonNull GeographicProjection projection) {
+    public GenerationContext(@NonNull Map<String, Object> datasets, @NonNull GeographicProjection projection) {
         super(datasets);
         this.projection = projection;
     }

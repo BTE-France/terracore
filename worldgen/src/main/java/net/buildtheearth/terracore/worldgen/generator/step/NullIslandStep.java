@@ -1,4 +1,4 @@
-package net.buildtheearth.terracore.worldgen.generator.data;
+package net.buildtheearth.terracore.worldgen.generator.step;
 
 import static java.lang.Math.max;
 
@@ -6,22 +6,25 @@ import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import net.buildtheearth.terracore.geo.CornerBoundingBox2d;
 import net.buildtheearth.terracore.geo.bvh.Bounds2d;
-import net.buildtheearth.terracore.geo.projection.OutOfProjectionBoundsException;
 import net.buildtheearth.terracore.minecraft.ChunkPos;
 import net.buildtheearth.terracore.worldgen.generator.CachedChunkData;
 import net.buildtheearth.terracore.worldgen.generator.EarthGeneratorPipelines;
-import net.buildtheearth.terracore.worldgen.generator.GeneratorDatasets;
+import net.buildtheearth.terracore.worldgen.generator.GenerationContext;
 
 /**
- * Sets the surface height at null island to 1.
+ * This {@link EarthGenerationPipelineStep} generates the "Null Island":
+ * a 2*2 chunks Island that generates at the origin of the Minecraft world,
+ * and can serve as a generic spawn point in the middle of the Ocean.
+ * <br>
+ * The surface of the Island is set to y=1, and it has two different biomes:
+ * one for the inner chunks and one for the outer chunks.
  *
  * @author DaPorkchop_
  */
-public class NullIslandBaker implements IEarthDataBaker<Void> {
+public class NullIslandStep implements EarthGenerationPipelineStep<Void> {
     @Override
-    public CompletableFuture<Void> requestData(
-            ChunkPos pos, GeneratorDatasets datasets, Bounds2d bounds, CornerBoundingBox2d boundsGeo)
-            throws OutOfProjectionBoundsException {
+    public CompletableFuture<Void> load(
+            ChunkPos pos, GenerationContext context, Bounds2d bounds, CornerBoundingBox2d boundsGeo) {
         return null;
     }
 
@@ -45,7 +48,7 @@ public class NullIslandBaker implements IEarthDataBaker<Void> {
         }
     }
 
-    public static boolean isNullIsland(int chunkX, int chunkZ) {
+    private static boolean isNullIsland(int chunkX, int chunkZ) {
         return max(chunkX ^ (chunkX >> 31), chunkZ ^ (chunkZ >> 31)) < 3;
     }
 }

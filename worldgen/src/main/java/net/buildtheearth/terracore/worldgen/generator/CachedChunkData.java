@@ -169,8 +169,7 @@ public class CachedChunkData extends CustomAttributeContainer {
      */
     @Getter
     @Setter
-    public static final class Builder extends CustomAttributeContainer
-            implements IEarthAsyncDataBuilder<CachedChunkData> {
+    public static final class Builder extends CustomAttributeContainer {
         private final int[] surfaceHeight = new int[16 * 16];
         private final byte[] waterDepth = new byte[16 * 16];
 
@@ -224,7 +223,6 @@ public class CachedChunkData extends CustomAttributeContainer {
             return this;
         }
 
-        @Override
         public CachedChunkData build() {
             Map<String, Object> custom = ImmutableMap.copyOf(this.custom);
             this.custom.clear();

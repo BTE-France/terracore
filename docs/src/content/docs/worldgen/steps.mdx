@@ -1,0 +1,72 @@
+---
+title: Generation steps
+description: Available world generation steps
+sidebar:
+    order: 10
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+World generation steps are the building blocks of a world generation pipeline.
+They are implementations of `EarthGenerationPipelineStep`.
+
+They work at the chunk level and in two phases:
+1. the *data loading* phase, during which all steps in the pipeline concurrently load the data they need for a chunk;
+2. the *backing* phase, during which they sequentially write onto a chunk data builder, in the order of the pipeline.
+
+## Built-in steps
+
+Terracore provides several pipeline steps you can use to build your own pipelines out of the box.
+
+- `BiomeOverridesStep`: forces specific biomes within user-supplied rectangular areas. It reads a configuration file.
+- `EarthElevationStep`: set the world terrain elevation according to a given scalar dataset.
+- `NullIslandStep`: generates a 4 by 4 chunk island at Minecraft 0/0.
+- `Terra121BiomeStep`: generates the same chunks as Terra121, based on built-in datasets.
+- `TreeCoverStep`: generates tree coverage information based on a given scalar dataset.
+- `VectorGeometriesStep`: draws geometric shapes as blocks on the world's surface, form vector datasets,
+typically OpenStreetMap data.
+
+## Writing your own step
+
+Writing your own step is quite straightforward.
+You need to create a class that implements `EarthGenerationPipeline`.
+
+<Steps>
+    1. Create a class that implements `EarthGenerationPipeline<D>`, where `D` is the type of data needed by your step.
+    2. In its `load(ChunkPos, GenerationContext, Bounds2d, CornerBoundingBox2d)`,
+       load the data of type `D` needed to generate the chunk (make HTTP requests, read local files, etc...),
+       and return a `CompletableFuture<D>` that completes once it is loaded.
+       This will be executed concurrently for all steps.
+    3. The data you returned in the `load` step gets passed back to the `bake(ChunkPos, CachedChunkData.Builder, D)`
+       method, where you can actually use it to act upon the `CachedChunkData.Builder`.
+       This gets executed sequentially, in the order of the steps in the pipeline.
+</Steps>
+
+
+Here is a simplified version of `TerrainElevationStep` as an example:
+
+```java
+class SimpleTerrainElevationStep implements EarthGenerationPipelineStep<double[]> {
+    IScalarDataset dataset;
+
+    @Override
+    public CompletableFuture<double[]> load(
+            ChunkPos pos,
+            GenerationContext context,
+            Bounds2d bounds, CornerBoundingBox2d boundsGeo) {
+        return this.dataset.getAsync(boundsGeo, 16, 16);
+    }
+
+    @Override
+    public void bake(
+            ChunkPos pos,
+            CachedChunkData.Builder builder,
+            double[] heights) {
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                builder.surfaceHeight(x, z, (int) heights[x * 16 + z]);
+            }
+        }
+    }
+}
+```

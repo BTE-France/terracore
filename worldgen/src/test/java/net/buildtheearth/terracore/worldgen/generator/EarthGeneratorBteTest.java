@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Timeout;
 public class EarthGeneratorBteTest {
 
     private final EarthGeneratorSettings BTE_SETTINGS = EarthGeneratorSettings.parse(BTE_DEFAULT_SETTINGS);
-    private final ChunkDataLoader DATA_LOADER = new ChunkDataLoader(BTE_SETTINGS);
+    private final EarthGenerationPipeline DATA_LOADER = new EarthGenerationPipeline(BTE_SETTINGS);
     private final GeographicProjection PROJECTION = BTE_SETTINGS.projection();
 
     @Test
@@ -103,7 +103,7 @@ public class EarthGeneratorBteTest {
     private CachedChunkData getChunkDataAtGeoPos(double longitude, double latitude) throws Exception {
         double[] worldPos = PROJECTION.fromGeo(longitude, latitude);
         ChunkPos pos = new ChunkPos((int) round(worldPos[0]) >> 4, (int) round(worldPos[1]) >> 4);
-        return DATA_LOADER.load(pos).get();
+        return DATA_LOADER.generate(pos).get();
     }
 
     private Biome getBiomeAtGeoPos(double longitude, double latitude) throws Exception {
@@ -111,7 +111,7 @@ public class EarthGeneratorBteTest {
         long x = round(worldPos[0]);
         long z = round(worldPos[1]);
         ChunkPos pos = new ChunkPos((int) x >> 4, (int) z >> 4);
-        CachedChunkData data = DATA_LOADER.load(pos).get();
+        CachedChunkData data = DATA_LOADER.generate(pos).get();
         return data.biome((int) x & 0x0F, (int) z & 0x0F);
     }
 
